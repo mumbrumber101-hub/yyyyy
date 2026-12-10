@@ -64,7 +64,7 @@
   });
 
   document.addEventListener('click', event => {
-    if (!hostOrigin || event.defaultPrevented || event.button !== 0 ||
+    if (event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href^="#"]');
     if (!link) return;
@@ -72,6 +72,9 @@
     try { id = decodeURIComponent(link.getAttribute('href').slice(1)); } catch (_) { return; }
     const target = document.getElementById(id);
     if (!target) return;
+    const section = target.closest('details');
+    if (section) section.open = true;
+    if (!hostOrigin) return;
     event.preventDefault();
     window.aaeAboutScrollTo(target);
   });

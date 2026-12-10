@@ -52,8 +52,8 @@
   }
   body .about-copy p { font-size: 18px; line-height: 1.6; margin-bottom: 24px; }
   body .about-copy p:last-child { margin-bottom: 0; }
-  body a { color: var(--teal); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-  body a:hover { color: var(--ink); background: transparent; }
+  body a[href] { color: var(--link); text-decoration: none; }
+  body a[href]:hover { color: var(--link); background: var(--wash); }
   body a:focus-visible, body button:focus-visible, body input:focus-visible,
   body select:focus-visible, body summary:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
   body h2, body h3 { font-family: var(--heading-font); font-weight: 500; letter-spacing: 0; }

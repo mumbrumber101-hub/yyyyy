@@ -128,7 +128,7 @@
     cite.setAttribute('aria-expanded', 'false');
     cite.addEventListener('click', () => open(id, cite, row));
     actions.appendChild(cite);
-    title.after(actions);
+    title.closest('.entry-title').after(actions);
   }
   for (const id of ['query','category','priority','language','scope','sort']) {
     document.getElementById(id).addEventListener(id === 'query' ? 'input' : 'change', () => close(false), true);

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const main = document.querySelector('main');
-  const sourceSelector = '#entries a[href], .resource-links a[href]';
+  const sourceSelector = '#entries a.title, #entries a.alternate-source, .resource-links a[href]';
   let active = null;
 
   function element(tag, className, text) {
@@ -32,7 +32,7 @@
     host.remove();
     source.setAttribute('aria-expanded', 'false');
     source.removeAttribute('aria-controls');
-    const button = source.parentElement.querySelector('.read-here');
+    const button = source.closest('td, li').querySelector('.read-here');
     if (button) {
       button.setAttribute('aria-expanded', 'false');
       button.removeAttribute('aria-controls');
@@ -53,7 +53,10 @@
     const header = element('div', 'reader-header');
     const heading = element('h3', 'reader-title');
     heading.id = 'reader-title';
+    const quoted = title.parentElement.classList.contains('quoted-title');
+    if (quoted) heading.append('“');
     for (const child of title.childNodes) heading.appendChild(child.cloneNode(true));
+    if (quoted) heading.append('”');
     const actions = element('div', 'reader-actions');
     const original = element('a', 'button', 'Open original ↗');
     original.href = source.href;
@@ -127,7 +130,7 @@
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-label', 'Read here: ' + source.textContent.trim());
     button.addEventListener('click', () => openReader(source, button));
-    source.after(button);
+    source.closest('.entry-title').after(button);
   }
 
   // Remove the extra reader row before the catalogue reorders its own rows.
@@ -153,6 +156,6 @@
 (() => {
   if (window.parent === window || document.querySelector('script[src*="about-flow.js"]')) return;
   const script = document.createElement('script');
-  script.src = new URL('about-flow.js?v=20261115', document.baseURI).href;
+  script.src = new URL('about-flow.js?v=20261210', document.baseURI).href;
   document.head.appendChild(script);
 })();

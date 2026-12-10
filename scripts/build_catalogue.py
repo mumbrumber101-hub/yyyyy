@@ -76,20 +76,68 @@ def validate(records):
                 raise ValueError(f'{identity}: invalid {key}')
 
 
-def row(e):
+def catalogue_links(records):
+    """Keep editorial links separate from the transcribed source fields."""
+    settings = json.loads((ROOT / 'catalogue-links.json').read_text())
+    by_id = {record['id']: record for record in records}
+    spans = collections.defaultdict(list)
+    for ref in settings['references']:
+        label = re.escape(html.escape(ref['label'], quote=False))
+        patterns = {'italic': rf'<em>({label})</em>',
+                    'quoted': rf'“({label})(?=[.,]?”)',
+                    'text': rf'({label})'}
+        url = ref['url']
+        if not url.startswith('https://'):
+            raise ValueError(f'Invalid reference URL: {url}')
+        for identity in ref['entries']:
+            annotation = by_id[identity]['annotationHtml']
+            match = re.search(patterns[ref['form']], annotation)
+            if not match:
+                raise ValueError(f'{identity}: review link for {ref["label"]!r}')
+            start, end = match.span(1)
+            spans[identity].append((start, end, url))
+    annotations = {}
+    for identity, links in spans.items():
+        annotation = by_id[identity]['annotationHtml']
+        boundary = len(annotation)
+        for start, end, url in sorted(links, reverse=True):
+            if end > boundary:
+                raise ValueError(f'{identity}: overlapping links')
+            label = annotation[start:end]
+            anchor = (f'<a href="{html.escape(url, quote=True)}" target="_blank" '
+                      f'rel="noopener">{label}</a>')
+            annotation = annotation[:start] + anchor + annotation[end:]
+            boundary = start
+        annotations[identity] = annotation
+    source_urls = {}
+    for identity, page in settings['pdfPages'].items():
+        url = by_id[identity]['url']
+        if not isinstance(page, int) or page < 1 or '.pdf' not in url.lower() or '#' in url:
+            raise ValueError(f'{identity}: review PDF page {page}')
+        source_urls[identity] = f'{url}#page={page}'
+    return annotations, source_urls
+
+
+def row(e, annotation, source_url):
     esc = html.escape
-    alternate = ('<p><a href="' + esc(e['alternate'], quote=True) +
+    alternate = ('<p><a class="alternate-source" href="' + esc(e['alternate'], quote=True) +
                  '" target="_blank" rel="noopener">Alternate source</a></p>') if e.get('alternate') and e.get('alternateVisible', True) else ''
     annotation_link = alternate if e.get('alternatePlacement') == 'annotation' else ''
     source_link = '' if annotation_link else alternate
+    quoted = e['titleKind'] == 'short'
+    title = e['titleHtml'][1:-1] if quoted else e['titleHtml']
+    title_link = (f'<a class="title" href="{esc(source_url, quote=True)}" '
+                  f'target="_blank" rel="noopener">{title}</a>')
+    title_line = (f'<span class="title entry-title quoted-title">“{title_link}”</span>' if quoted
+                  else f'<span class="title entry-title">{title_link}</span>')
     return (f'<tr id="{esc(e["id"])}" data-id="{esc(e["id"])}">'
             f'<td class="who"><span class="entry-id">{esc(e["id"])}</span>'
             f'<strong>{esc(e["author"])}</strong><span>{esc(e["date"])}</span>'
             f'<span class="language">{esc(e["language"])}</span></td>'
-            f'<td class="what"><a class="title" href="{esc(e["url"], quote=True)}" target="_blank" rel="noopener">{e["titleHtml"]}</a>'
+            f'<td class="what">{title_line}'
             f'<span class="venue">{e["venueHtml"]}</span>'
             f'<span class="subject">{esc(e["category"])}</span>{source_link}</td>'
-            f'<td class="annotation">{e["annotationHtml"]}{annotation_link}</td>'
+            f'<td class="annotation">{annotation}{annotation_link}</td>'
             f'<td class="status"><span class="priority">{esc(e["priority"])}</span></td></tr>')
 
 
@@ -100,7 +148,9 @@ def build(source):
     records = json.loads(match[2])
     validate(records)
     totals = collections.Counter(e['section'] for e in records)
-    replacement = ''.join(row(e) for e in records)
+    annotations, source_urls = catalogue_links(records)
+    replacement = ''.join(row(e, annotations.get(e['id'], e['annotationHtml']),
+                              source_urls.get(e['id'], e['url'])) for e in records)
     output, n = TABLE.subn(lambda m: m[1] + replacement + m[3], source)
     if n != 1:
         raise ValueError('Expected exactly one catalogue table')
