@@ -68,3 +68,9 @@ class VerifiedSources(unittest.TestCase):
             self.assertIn('Reviews,” ' + pages, citation(ENTRIES[key])['plain'])
             self.assertIn('Press, 1989.', citation(ENTRIES[key])['plain'])
             self.assertIn('1988', ' '.join(ENTRIES[key]['citationNotes']))
+
+    def test_nolazine_ten(self):
+        for key, page in [('L1093', '57'), ('L1094', '54'), ('L1095', '56')]:
+            result = citation(ENTRIES[key])
+            self.assertIn('no. 10 (1970), PDF p. ' + page, result['plain'])
+            self.assertTrue(result['url'].endswith('#page=' + page))
