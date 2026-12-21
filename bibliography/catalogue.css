@@ -1,0 +1,142 @@
+:root {
+  --link:#356269; --ink:#20261f; --muted:#535b55; --line:#d1d6cd; --paper:#f8f8f4;
+  --wash:#eff2ed; --teal:#356269; --heading-font:"EB Garamond",Georgia,serif;
+  --body-font:Poppins,Arial,sans-serif; --gutter:clamp(16px,4vw,56px)
+}
+* {box-sizing:border-box}
+body,p,h1,h2,ul {margin:0}
+body {background:var(--paper);color:var(--ink);font:17px/1.55 var(--body-font)}
+a[href],body a[href] {color:var(--link);text-decoration:none}
+a[href]:hover {text-decoration:underline;text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid var(--teal);outline-offset:3px}
+[hidden] {display:none!important}
+.skip {position:absolute;left:12px;top:-150px;padding:10px;background:var(--paper);z-index:2}
+.skip:focus {top:8px}
+.mast,body main {width:min(100% - 2 * var(--gutter),1200px);max-width:1200px;margin:auto;padding:0}
+.mast,.mast nav,.controls-row,.results-bar,.exports {display:flex;align-items:center;flex-wrap:wrap}
+.mast {justify-content:space-between;gap:6px 22px;padding:20px 0 14px;border-bottom:1px solid var(--teal)}
+.mast a.home {color:var(--ink);font:400 29px/1.15 var(--heading-font)}
+.mast nav {gap:clamp(14px,2.2vw,30px);font-size:15px}
+.mast nav a {padding:8px 0;color:var(--ink)}
+.heading {padding:30px 0 24px}
+h1 {font:400 clamp(36px,4.1vw,52px)/1.08 var(--heading-font);letter-spacing:-.023em}
+.heading p {margin-top:9px;color:var(--muted);font-size:17px}
+button,select,input,.button {font:inherit;color:inherit;background:transparent;border:1px solid #879180;border-radius:4px;padding:8px 11px;min-height:44px;max-width:100%}
+button,summary,select {cursor:pointer}
+button:hover,.button:hover {background:var(--wash);border-color:var(--teal)}
+button:disabled{cursor:default;opacity:.55}
+.controls {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 18px;align-items:end}
+.controls div {grid-column:span 3;min-width:0}
+.controls .searchfield {grid-column:span 6}
+.controls label,.citation-date label {display:block;font-size:14px;margin-bottom:4px}
+.controls :is(input,select),.citation-date input {width:100%;font-size:16px;background:#fff}
+#query {scroll-margin-top:44px}
+#query::placeholder {color:#596253}
+.controls #reset {grid-column:span 3}
+.controls-row {gap:0 18px;justify-content:space-between;margin:8px 0 19px;align-items:baseline}
+.exports {gap:0 20px}
+body .exports button,.method>summary,body .empty button {padding:5px 0;font:400 14px/1.5 var(--body-font);min-height:44px;background:none;border:0;color:var(--teal);cursor:pointer}
+.exports button:hover,summary:hover,.empty button:hover {text-decoration:underline;text-underline-offset:4px}
+.method[open] {flex-basis:100%}
+.method[open] summary{width:fit-content}
+.method ul {padding:0 0 9px 21px}
+body .method li {font-size:15px;line-height:1.6;margin:4px 0}
+.method li strong {font-weight:500}
+.results-bar {gap:4px 18px;justify-content:space-between;border-top:1px solid var(--teal);padding-top:16px}
+.results-bar h2 {font:500 28px/1.16 var(--heading-font);margin:0}
+.count,.reader-help,.venue,.subject,.who span,.status,footer {font-size:14px;color:var(--muted)}
+.reader-help {margin:7px 0 16px}
+table {width:100%;border-collapse:collapse;table-layout:fixed}
+th {font-size:14px;text-align:left;font-weight:500;border-block:1px solid var(--line);padding:10px 12px 10px 0}
+th:first-child {width:18%}
+th:nth-child(2) {width:31%}
+th:nth-child(3) {width:39%}
+th:last-child {width:12%}
+td {vertical-align:top;overflow-wrap:anywhere;padding:21px clamp(12px,2vw,30px) 23px 0;border-bottom:1px solid var(--line)}
+td:last-child,th:last-child {padding-right:0}
+tr:target {background:#e8efe9;scroll-margin-top:16px}
+.who strong {font-weight:500;display:block;font-size:16px}
+.who>span,.venue,.subject {display:block;margin-top:4px;line-height:1.5}
+.who a.entry-id {font:500 13px/1.5 var(--body-font);display:inline-block;margin-bottom:6px;letter-spacing:.03em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.title {font:500 24px/1.15 var(--heading-font);color:var(--teal)}
+.entry-title {display:block}
+.annotation,body .citation-text {font:400 20px/1.5 var(--heading-font)}
+.annotation p,.what p {margin-top:8px}
+.status .priority {font-weight:500;color:var(--ink)}
+body .entry-actions {margin:12px 0}
+body .entry-actions button {padding-inline:12px}
+.citation-panel,.source-reader {overflow-wrap:anywhere;border-radius:4px}
+.citation-header,.reader-header {flex-wrap:wrap}
+.citation-header h3,.reader-header h3 {min-width:0}
+.reader-header h3 {flex:1 1 50%}
+.citation-notes ul {margin-top:4px}
+.citation-notes summary {color:var(--teal)}
+.citation-actions button,.citation-close,.reader-close {font-size:14px}
+body .citation-text {border-color:var(--line)}
+.reader-frame {max-height:72vh}
+.empty {padding:22px 0}
+footer {margin:28px 0 0;padding:0 0 85px}
+.back {position:fixed;bottom:12px;right:var(--gutter);padding:10px 14px;border:1px solid var(--teal);border-radius:4px;font-size:14px;background:var(--paper)}
+@media screen and (max-width:1099px){
+  .controls {gap:12px}
+  th:first-child {width:18%}
+  th:nth-child(2) {width:30%}
+  th:nth-child(3) {width:38%}
+  th:last-child {width:14%}
+}
+@media screen and (max-width:920px){
+  .controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls div,.controls #reset {grid-column:span 1}
+  .controls .searchfield {grid-column:1/-1}
+  .controls #reset {justify-self:stretch;border:1px solid #879180;color:var(--teal)}
+  .controls-row {margin-top:8px}
+  .exports {gap:0 15px}
+  .tablewrap table,.tablewrap tbody {display:block}
+  thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tablewrap tr[data-id] {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;padding:20px 0;border-top:1px solid var(--line)}
+  .tablewrap td {display:block;border:0;padding:0;min-width:0}
+  .who {grid-column:1;grid-row:1;display:flex;gap:3px 12px;align-items:baseline;flex-wrap:wrap}
+  .who a.entry-id,.who>span {margin:0}
+  .what,.annotation {grid-column:1/-1}
+  .status {grid-column:2;grid-row:1;text-align:right;padding-top:2px}
+  .what {display:flex;flex-wrap:wrap;gap:4px 14px}
+  .entry-title {flex:1 0 100%}
+  .what .entry-actions {order:5;flex:1 1 100%;margin:8px 0 1px}
+  .what .venue,.what .subject {margin:0}
+  .reading-row,.citation-row {display:block;padding-bottom:20px}
+}
+@media screen and (max-width:610px){
+  .mast {padding:15px 0 5px}
+  .mast nav {justify-content:space-between;width:100%;font-size:14px}
+  .heading {padding:22px 0}
+  .heading p {font-size:15px}
+  .controls div,.controls #reset {grid-column:1/-1}
+  .controls div:has(#priority),.controls div:has(#language) {grid-column:span 1}
+  .controls div:has(#category) {grid-row:4}
+  .controls #reset{justify-self:start;padding:4px 0;border:0}
+  .controls-row {margin-top:0}
+  .controls-row .method:not([open]) {margin-left:auto;margin-top:-50px}
+  body .method>summary{font-size:15px}
+  .controls-row .exports {flex-basis:100%;gap:0 14px;border-top:1px solid var(--line)}
+  .results-bar h2 {font-size:25px}
+  .tablewrap tr[data-id] {gap:7px 8px}
+  .who {grid-column:1/-1;display:block}
+  .who strong {display:block}
+  .who a.entry-id {margin-bottom:8px}
+  .who>span {display:inline;margin-right:10px}
+  .status {grid-column:1/-1;justify-self:end;align-self:start;max-width:66%;pointer-events:none}
+  .reader-header h3 {flex:auto}
+  .reader-actions {flex-direction:column}
+  body .citation-actions button {flex:1 1 100%}
+}
+@media print {
+  @page {margin:14mm}
+  body {color:black;background:white;font:11pt/1.3 Georgia,serif}
+  body main {width:100%;padding:0}
+  .mast,.skip,.back,.controls,.controls-row,.reader-help,.noscript,.entry-actions,footer,.reading-row,.citation-row {display:none!important}
+  .heading {padding:0 0 12pt}.heading h1 {font-size:22pt}.heading p,.count {font-size:10pt}
+  .results-bar h2 {font-size:14pt}.results-bar {margin:0 0 8pt;padding-top:8pt}
+  tr {break-inside:avoid}td,th {padding:7pt 5pt 7pt 0;font-size:9pt}
+  .who a.entry-id,.who strong,.who>span,.status,.venue,.subject {font-size:8pt}
+  .title,.annotation {font:10pt/1.3 Georgia,serif}body a[href]{color:black}
+}

@@ -23,8 +23,11 @@ def sentence(s):
     if not s:
         return ''
     if s.endswith('”'):
-        body = s[:-1]
-        return body + ('' if text(body).endswith(('.', '?', '!', '…')) else '.') + '”'
+        # A period closes the title inside both sets of quotation marks.
+        # In a title like ‘Phoenic’’ only the last apostrophe is a closing quote.
+        closing = '’”' if s.endswith('’”') and '‘' in s else '”'
+        body = s[:-len(closing)]
+        return body + ('' if text(body).endswith(('.', '?', '!', '…')) else '.') + closing
     return s + ('' if text(s).endswith(('.', '?', '!', '…')) else '.')
 
 
@@ -42,7 +45,7 @@ def date_value(raw):
     m = re.fullmatch(r'(\d{4})[–-](\d{4})', raw)
     if m:
         return raw
-    m = re.match(r'^(\d{4})-(\d{2})/(\d{2})', raw)
+    m = re.match(r'^(\d{4})-(\d{2})[–/](\d{2})', raw)
     if m:
         return f'{calendar.month_name[int(m[2])]}–{calendar.month_name[int(m[3])]} {m[1]}'
     m = re.match(r'^(\d{4})-(\d{2})-(\d{2}) to (\d{4})-(\d{2})-(\d{2})', raw)
@@ -93,6 +96,7 @@ INTERVIEWS = {
     'L239': ('Lafferty, R. A.', 'Tom Jackson'),
     'L334': ('Nat', 'Kevin Cheek'),
     'L359': ('Swanwick, Michael', 'Stephen Case'),
+    'L644': ('Coleman, Sidney, and Gregory Benford', 'Paul C. Turner'),
     'L677': ('Evenson, Brian', 'Gauraa Shekhar'),
 }
 
@@ -101,16 +105,22 @@ SOURCE_OVERRIDES = {
     'L725': ('<em>Maya</em>, no. 1 (Autumn 1970).', 'The essay occupies PDF pages 30–32; these are scan positions, not verified printed pagination. Exact publication day unverified.'),
     'L028': ('<em>THATTA ONLINE</em>, no. 458 (July 2026).', 'The catalogue also records the column number as 336.'),
     'L384': ('Ktistec Press, 2014–2020.', 'This entry covers volumes 1–5; editorial roles are not fully recorded.'),
-    'L394': ('Springer Nature, n.d.', 'Book title, editors, page range, and publication year are not established in this record. Verify them before using this chapter citation.'),
+    'L394': ('In <em>Uncanny Doubles: Doppelgängers, Twins, Clones and the Gothic</em>, edited by Simon Bacon, 233–50. Palgrave Macmillan, 2025.', 'The publisher’s suggested citation uses 2025. The chapter first appeared online on January 2, 2026.'),
+    'L490': ('<em>Le Monde</em>, March 29, 2002.', 'The obituary appears on page 16.'),
     'L502': ('Arno Press, 1975.', 'This cites the published book. The original dissertation was submitted to East Texas State University in 1971.'),
-    'L503': ('In <em>Clockwork Worlds: Mechanized Environments in SF</em>, 105–13. 1983.', 'This cites the original chapter. Editors and publisher are not recorded; the link describes a later reprint.'),
+    'L503': ('In <em>Clockwork Worlds: Mechanized Environments in SF</em>, edited by Richard D. Erlich and Thomas P. Dunn, 105–13. Greenwood Press, 1983.', 'The link describes the 2020 reprint. This citation gives the original chapter and its pagination.'),
     'L504': ('<em>The Journal of American Culture</em> 2, no. 2 (1979): 279–87.', 'This cites the original journal article, not its later reprints.'),
     'L505': ('Bloomsbury Academic, 2020.', 'The catalogue directs readers to chapter 3. This is a citation to the whole book.'),
-    'L506': ('In <em>Imagining Apocalypse: Studies in Cultural Crisis</em>, edited by David Seed. Palgrave Macmillan, 2000.', 'The chapter occupies pages 27–44. Chicago’s eighteenth edition does not require a chapter page range in a bibliography.'),
-    'L507': ('In <em>Twentieth-Century American Science-Fiction Writers</em>, part 1 (A–L), 250–55. Vol. 8 of <em>Dictionary of Literary Biography</em>. Gale, 1981.', 'The volume editor is not recorded. The link is a bibliographic record, not the full entry.'),
-    'L508': ('In <em>Supernatural Fiction Writers</em>, 1045–52. 1985.', 'This cites the original version. Editors and publisher are not recorded; a revised 2003 version has a different title and page range.'),
+    'L506': ('In <em>Imagining Apocalypse: Studies in Cultural Crisis</em>, edited by David Seed, 27–44. Palgrave Macmillan, 2000.', ''),
+    'L507': ('In <em>Twentieth-Century American Science-Fiction Writers</em>, part 1 (A–L), edited by David Cowart and Thomas L. Wymer, 250–55. Vol. 8 of <em>Dictionary of Literary Biography</em>. Gale Research, 1981.', 'The link leads to a bibliographic record.'),
+    'L508': ('In <em>Supernatural Fiction Writers: Fantasy and Horror</em>, edited by E. F. Bleiler, 1045–52. Charles Scribner’s Sons, 1985.', 'The link leads to a bibliographic record. Richard Bleiler edited the 2003 edition, in which the revised entry appears on pages 593–602.'),
     'L509': ('In <em>Survey of Science Fiction Literature</em>, edited by Frank N. Magill, 2:574–78. Salem Press, 1979.', 'The link is a bibliographic record, not the full entry.'),
-    'L644': ('<em>eI</em>, no. 36 (February 2008).', 'This cites the linked reprint of the December 1973 interview in Vertex. The reprint page range is not recorded.'),
+    'L643': ('<em>The WSFA Journal</em>, January–February 2021, 3.', ''),
+    'L644': ('<em>eI</em> 7, no. 1 (February 2008): 40–49.', 'The interview byline and the Science Fiction and Fantasy Research Database give Paul C. Turner. The contents give Paul T. Turner. The database supplies the reprint pagination. The original appeared in Vertex 1, no. 5 (December 1973), 34–37, 86–87.'),
+    'L656': ('<em>Skiffy Thyme</em>, Spring 1980, 34.', ''),
+    'L779': ('In <em>The Best of New Dimensions</em>, edited by Robert Silverberg, 103. Pocket Books, 1979.', ''),
+    'L781': ('<em>Destinies</em> 1, no. 3 (April–June 1979): 184.', ''),
+    'L783': ('In <em>Orbit 18</em>, edited by Damon Knight, 249–50. Harper &amp; Row, 1976.', ''),
 }
 
 VENUE_OVERRIDES = {
@@ -120,6 +130,7 @@ VENUE_OVERRIDES = {
     'L513': '<em>Nemonymous Night</em>', 'L566': '<em>The Pickup</em>',
     'L606': '<em>The Colin McEnroe Show</em>. Connecticut Public',
     'L680': 'Conceptual Fiction', 'L690': 'Lost Books',
+    'L760': 'Photograph of the contents page. Bolerium Books, via AbeBooks',
 }
 
 
@@ -131,18 +142,25 @@ def citation(e):
     date = date_value(e['date'])
     venue = VENUE_OVERRIDES.get(e['id'], e['venueHtml'])
     notes = []
-    if not re.fullmatch(r'\d{4}(?:-\d{2}(?:-\d{2})?)?|Undated', e['date']):
-        notes.append('Recorded date: ' + e['date'] + '.')
-    if not author:
-        notes.append('No verified author is recorded; the citation begins with the title.')
+    if (e['id'] not in ('L394', 'L644') and date != e['date']
+            and not re.fullmatch(r'\d{4}(?:-\d{2}(?:-\d{2}|[–/]\d{2})?)?|Undated', e['date'])):
+        notes.append(sentence(e['date']))
     if e['titleKind'] == 'description':
-        notes.append('The catalogue uses a descriptive label for this source. Check the original title before formal submission.')
+        notes.append('The catalogue supplies a description in place of a formal title.')
     attribution = ''
     if e['id'] in INTERVIEWS:
         author, interviewer = INTERVIEWS[e['id']]
         attribution = 'Interview by ' + html.escape(interviewer) + '.'
     elif '; translated by ' in e['author']:
         attribution = 'Translated by ' + html.escape(e['author'].split('; translated by ')[1]) + '.'
+    elif e['id'] == 'L543':
+        attribution = 'Translated by Karl Pov [Charles Power].'
+    elif e['id'] in ('L555', 'L556'):
+        attribution = 'Created by ' + html.escape(e['author'].removeprefix('creator credited through ')) + '.'
+    if not author and not attribution:
+        notes.append('The citation begins with the title because the source has no single verified byline.')
+    if e['id'] == 'L760':
+        notes.append('Bolerium Books dates the issue to 1980 and lists Richard Dorsett as editor. The listing itself is undated.')
     if e['id'] == 'L401':
         title = '“Mapping Planet Auschwitz: Non-Mimetic Writing and the Holocaust in Anglo-American Fiction”'
         notes.append('The catalogue directs readers to section 2.2; the thesis date is 2016, not the 2017 repository date.')
@@ -157,7 +175,8 @@ def citation(e):
             notes.append('This cites the linked Feast of Laughter edition and its page range.')
     elif e['id'] in SOURCE_OVERRIDES:
         source, note = SOURCE_OVERRIDES[e['id']]
-        notes.append(note)
+        if note:
+            notes.append(note)
     elif re.search(r'(MA|PhD|DPhil) (?:thesis|dissertation)', venue):
         m = re.match(r'(.*?) (MA|PhD|DPhil) (?:thesis|dissertation)', venue)
         degree = 'Master’s thesis' if m[2] == 'MA' else 'PhD diss.' if m[2] == 'PhD' else 'DPhil thesis'
@@ -169,11 +188,14 @@ def citation(e):
             issue = issue1 or issue2
             source = container + (f' {number}, no. {issue}' if issue else f', no. {number}')
             source += f' ({html.escape(date or "n.d.")})'
+            needs_access = not date
             page = re.search(r'\bpp?\.\s*([\d–-]+)', venue)
             source += (': ' + pages(page[1]) if page else '') + '.'
         else:
             source = venue
-            if date:
+            if date.startswith('Last modified '):
+                source = sentence(source) + ' ' + html.escape(date)
+            elif date:
                 source += ', ' + html.escape(date)
             needs_access = not bool(date)
             source = sentence(source)

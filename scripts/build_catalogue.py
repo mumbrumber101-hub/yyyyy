@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build and validate the About catalogue's reviewed Chicago-style markup.
 
-Edit the embedded JSON in index.html, then run this file. --check validates
+Edit the embedded JSON in bibliography/index.html, then run this file. --check validates
 without writing. The source strings remain available for search and CSV.
 This deliberately does not guess whether an ambiguous title names a story,
 collection, character, website, or series; that is an editorial decision.
@@ -15,7 +15,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / 'index.html'
+PAGE = ROOT / 'bibliography' / 'index.html'
 DATA = re.compile(r'(<script id="data"[^>]*>)(.*?)(</script>)', re.S)
 TABLE = re.compile(r'(<tbody id="entries">)(.*?)(</tbody>)', re.S)
 
@@ -52,6 +52,8 @@ def validate(records):
         if not re.fullmatch(r'L\d+', identity) or identity in seen:
             raise ValueError(f'Invalid or duplicate ID: {identity}')
         seen.add(identity)
+        if not e.get('sortAuthor', '').strip():
+            raise ValueError(f'{identity}: author filing key required')
         if e.get('titleKind') not in ('short', 'book', 'description'):
             raise ValueError(f'{identity}: choose titleKind before publishing')
         for key in ('title', 'venue', 'annotation'):
@@ -120,6 +122,7 @@ def catalogue_links(records):
 
 def row(e, annotation, source_url):
     esc = html.escape
+    identity = esc(e["id"])
     alternate = ('<p><a class="alternate-source" href="' + esc(e['alternate'], quote=True) +
                  '" target="_blank" rel="noopener">Alternate source</a></p>') if e.get('alternate') and e.get('alternateVisible', True) else ''
     annotation_link = alternate if e.get('alternatePlacement') == 'annotation' else ''
@@ -131,7 +134,7 @@ def row(e, annotation, source_url):
     title_line = (f'<span class="title entry-title quoted-title">“{title_link}”</span>' if quoted
                   else f'<span class="title entry-title">{title_link}</span>')
     return (f'<tr id="{esc(e["id"])}" data-id="{esc(e["id"])}">'
-            f'<td class="who"><span class="entry-id">{esc(e["id"])}</span>'
+            f'<td class="who"><a class="entry-id" href="#{identity}" aria-label="Link to entry {identity}">{identity}</a>'
             f'<strong>{esc(e["author"])}</strong><span>{esc(e["date"])}</span>'
             f'<span class="language">{esc(e["language"])}</span></td>'
             f'<td class="what">{title_line}'
@@ -173,6 +176,11 @@ if __name__ == '__main__':
     opts = args.parse_args()
     original = PAGE.read_text()
     result, records = build(original)
+    about = ROOT / 'index.html'
+    about_result, sections = re.subn(r'(<span id="total">)\d+(</span>)',
+                                     lambda m: m[1] + str(len(records)) + m[2], about.read_text())
+    if sections != 1 or opts.check and about_result != about.read_text():
+        raise SystemExit('Check the bibliography count on About.')
     from build_citations import build as build_citations
     citation_path = ROOT / 'citations-data.js'
     citation_output = build_citations(records)
@@ -182,5 +190,6 @@ if __name__ == '__main__':
         raise SystemExit('Citations are stale. Run scripts/build_catalogue.py.')
     if not opts.check:
         PAGE.write_text(result)
+        about.write_text(about_result)
         citation_path.write_text(citation_output)
     print(f'Validated {len(records)} records: reviewed markup, source words, links, rows, and counts.')

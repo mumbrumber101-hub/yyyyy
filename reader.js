@@ -135,12 +135,12 @@
 
   // Remove the extra reader row before the catalogue reorders its own rows.
   for (const id of ['query', 'category', 'priority', 'language', 'scope', 'sort']) {
-    document.getElementById(id).addEventListener(id === 'query' ? 'input' : 'change', () => closeReader(false), true);
+    document.getElementById(id)?.addEventListener(id === 'query' ? 'input' : 'change', () => closeReader(false), true);
   }
   for (const id of ['reset', 'mainList', 'postsList']) {
-    document.getElementById(id).addEventListener('click', () => closeReader(false), true);
+    document.getElementById(id)?.addEventListener('click', () => closeReader(false), true);
   }
-  document.getElementById('bibliography').addEventListener('toggle', event => {
+  document.querySelector('details#bibliography')?.addEventListener('toggle', event => {
     if (!event.target.open && active?.source.closest('#entries')) closeReader(false);
   });
   document.addEventListener('keydown', event => {
@@ -149,12 +149,13 @@
       closeReader();
     }
   });
-  document.querySelector('.reader-help').hidden = false;
+  const help = document.querySelector('.reader-help');
+  if (help) help.hidden = false;
 })();
 
 /* Load the About height bridge without touching the bibliography document. */
 (() => {
-  if (window.parent === window || document.querySelector('script[src*="about-flow.js"]')) return;
+  if (!document.getElementById('about') || window.parent === window || document.querySelector('script[src*="about-flow.js"]')) return;
   const script = document.createElement('script');
   script.src = new URL('about-flow.js?v=20261210', document.baseURI).href;
   document.head.appendChild(script);

@@ -17,6 +17,8 @@ class CitationTests(unittest.TestCase):
         self.assertEqual(date_value('2026-01-31 to 2026-02-01'), 'January 31, 2026–February 1, 2026')
         self.assertEqual(date_value('2002-07-16 to 2002-07-27'), 'July 16–27, 2002')
         self.assertEqual(date_value('1969-02/03'), 'February–March 1969')
+        self.assertEqual(date_value('1972-04–05'), 'April–May 1972')
+        self.assertEqual(date_value('1972-04-05'), 'April 5, 1972')
 
     def test_reprint_keeps_one_edition(self):
         result = citation(RECORDS['L020'])
@@ -31,8 +33,32 @@ class CitationTests(unittest.TestCase):
         self.assertIn('PhD diss., University of Liverpool, 2016.', citation(RECORDS['L401'])['plain'])
         self.assertIn('Arno Press, 1975.', citation(RECORDS['L502'])['plain'])
 
+    def test_chapter_and_online_dates_stay_distinct(self):
+        result = citation(RECORDS['L394'])
+        self.assertIn('In <em>Uncanny Doubles:', result['html'])
+        self.assertIn('edited by Simon Bacon, 233–50. Palgrave Macmillan, 2025.', result['plain'])
+        self.assertNotIn('2026', result['plain'])
+        self.assertTrue(any('January 2, 2026' in n for n in result['notes']))
+        self.assertFalse(result['needsAccessDate'])
+
+    def test_original_editions_and_reprints(self):
+        for identity, credit in {
+            'L503': 'Richard D. Erlich and Thomas P. Dunn, 105–13. Greenwood Press, 1983.',
+            'L507': 'David Cowart and Thomas L. Wymer, 250–55.',
+            'L508': 'E. F. Bleiler, 1045–52. Charles Scribner’s Sons, 1985.',
+            'L644': 'Interview by Paul C. Turner. eI 7, no. 1 (February 2008): 40–49.',
+            'L783': 'In Orbit 18, edited by Damon Knight, 249–50. Harper & Row, 1976.',
+        }.items():
+            self.assertIn(credit, citation(RECORDS[identity])['plain'])
+        self.assertTrue(citation(RECORDS['L644'])['plain'].startswith('Coleman, Sidney, and Gregory Benford.'))
+        self.assertNotIn('1973', citation(RECORDS['L644'])['plain'])
+        self.assertNotIn('2003', citation(RECORDS['L508'])['plain'])
+
     def test_incomplete_sources_are_flagged(self):
-        self.assertTrue(any('not established' in n for n in citation(RECORDS['L394'])['notes']))
+        self.assertTrue(citation(dict(RECORDS['L486'], date='Undated'))['needsAccessDate'])
+        self.assertTrue(citation(RECORDS['L760'])['needsAccessDate'])
+        self.assertIn('Translated by Karl Pov [Charles Power].', citation(RECORDS['L543'])['plain'])
+        self.assertTrue(citation(RECORDS['L390'])['plain'].startswith('Science Fiction,'))
         unknown = dict(RECORDS['L001'], author='Future Unreviewed Author')
         with self.assertRaisesRegex(ValueError, 'review this author'):
             citation(unknown)
@@ -40,6 +66,9 @@ class CitationTests(unittest.TestCase):
     def test_punctuation_and_pages(self):
         self.assertEqual(sentence('“A Title”'), '“A Title.”')
         self.assertEqual(sentence('“A Question?”'), '“A Question?”')
+        self.assertEqual(sentence('“On ‘Snuffles’”'), '“On ‘Snuffles.’”')
+        self.assertEqual(sentence('“On ‘Really?’”'), '“On ‘Really?’”')
+        self.assertEqual(sentence('“69. ‘Phoenic’’”'), '“69. ‘Phoenic’.’”')
         self.assertEqual(sentence('<em>A Book</em>'), '<em>A Book</em>.')
         for start, end in [('204–215', '204–15'), ('101–109', '101–9'), ('100–104', '100–104'), ('107–110', '107–10'), ('1087–1089', '1087–89')]:
             self.assertEqual(pages(start), end)
@@ -50,6 +79,8 @@ class CitationTests(unittest.TestCase):
             self.assertEqual(result['url'], record['url'])
             self.assertNotIn('<em>', result['plain'])
             self.assertNotIn('</em>', result['plain'])
+            self.assertNotIn('’.”', result['plain'])
+            self.assertNotIn(', Last modified', result['plain'])
             self.assertTrue(result['plain'])
 
 

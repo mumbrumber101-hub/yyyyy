@@ -56,7 +56,7 @@
     panel.append(output, dateLine);
     if (record.notes.length) {
       const details = make('details', 'citation-notes');
-      details.appendChild(make('summary', '', 'Publication details to check'));
+      details.appendChild(make('summary', '', 'Citation notes'));
       const list = make('ul');
       for (const note of record.notes) list.appendChild(make('li', '', note));
       details.appendChild(list);
@@ -131,9 +131,9 @@
     title.closest('.entry-title').after(actions);
   }
   for (const id of ['query','category','priority','language','scope','sort']) {
-    document.getElementById(id).addEventListener(id === 'query' ? 'input' : 'change', () => close(false), true);
+    document.getElementById(id)?.addEventListener(id === 'query' ? 'input' : 'change', () => close(false), true);
   }
-  for (const id of ['reset','mainList','postsList']) document.getElementById(id).addEventListener('click', () => close(false), true);
-  document.getElementById('bibliography').addEventListener('toggle', event => {if (!event.target.open) close(false);});
+  for (const id of ['reset','clear']) document.getElementById(id)?.addEventListener('click', () => close(false), true);
+  document.querySelector('details#bibliography')?.addEventListener('toggle', event => {if (!event.target.open) close(false);});
   document.addEventListener('keydown', event => {if (event.key === 'Escape' && active) {event.preventDefault(); close();}});
 })();

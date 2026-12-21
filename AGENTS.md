@@ -1,7 +1,7 @@
 # About page editorial requirements
 
-This repository serves the embedded About page and annotated bibliography at
-https://www.arriveateasterwine.com/portfolio. It is not the Works catalogue.
+This repository serves the embedded About page at https://www.arriveateasterwine.com/portfolio
+and the Annotated Bibliography at https://mumbrumber101-hub.github.io/yyyyy/bibliography/. It is not the Works catalogue.
 
 The user requires the Chicago Manual of Style for every addition and edit.
 Use the current edition. Preserve the author's language, source evidence,
@@ -34,7 +34,9 @@ errors and disagreements. Do not add em dashes to editorial prose.
 
 ## Updating the catalogue
 
-The `script#data` JSON array in `index.html` is the source of the catalogue.
+The `script#data` JSON array in `bibliography/index.html` is the source of the catalogue.
+Keep `sortAuthor` in filing order, using the title for entries without a byline.
+The About link and summary count remain in the root `index.html`.
 Each record retains plain `title`, `venue`, and `annotation` fields for search,
 CSV export, and comparison with sources. It also has editorially reviewed
 `titleHtml`, `venueHtml`, `annotationHtml`, and `titleKind` fields.
@@ -51,7 +53,7 @@ rule: that editorial review remains required.
 Before publishing, compare all original fields with the previous version.
 Confirm that only the intended content changed and that IDs, links, authors,
 dates, access limitations, and annotations remain intact. Check the rendered
-About text, expanded bibliography, filtering, reset, and CSV export. Verify the
+About text and link, standalone bibliography, filtering, reset, and CSV export. Verify the
 live page after deployment. Read the latest branch before editing and never
 overwrite a concurrent change.
 
