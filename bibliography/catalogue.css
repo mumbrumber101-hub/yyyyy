@@ -62,6 +62,9 @@ tr:target {background:#e8efe9;scroll-margin-top:16px}
 .entry-title {display:block}
 .annotation,body .citation-text {font:400 20px/1.5 var(--heading-font)}
 .annotation p,.what p {margin-top:8px}
+.cited-in {font:14px/1.55 var(--body-font);color:var(--muted)}
+.print-title {color:var(--ink)}
+@media print {.cited-in {font-size:8pt}}
 .status .priority {font-weight:500;color:var(--ink)}
 body .entry-actions {margin:12px 0}
 body .entry-actions button {padding-inline:12px}

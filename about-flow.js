@@ -9,7 +9,7 @@
   let queued = false;
   let lastHeight = 0;
   let pendingTarget = null;
-  const bibliographyCount = Number(document.getElementById('total')?.textContent);
+  const bibliographyCount = Number(document.getElementById('total')?.textContent.replace(/,/g, ''));
 
   function send(type, data = {}) {
     if (hostOrigin) window.parent.postMessage({type, ...data}, hostOrigin);

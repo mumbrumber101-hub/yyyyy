@@ -120,17 +120,39 @@ def catalogue_links(records):
     return annotations, source_urls
 
 
+def note_links(record):
+    """Link to the citing essay separately from the item being described."""
+    links = []
+    for note in record.get('citedIn', []):
+        if not re.fullmatch(r'https://www\.arriveateasterwine\.com/post/[^\s?#]+#viewer-[\w%-]+', note['url']):
+            raise ValueError(f'{record["id"]}: invalid blog reference')
+        label = html.escape(note['label'], quote=False)
+        for work in note.get('italic', []):
+            term = html.escape(work, quote=False)
+            if not term or term not in label:
+                raise ValueError(f'{record["id"]}: review note title')
+            label = label.replace(term, '<em>' + term + '</em>')
+        href = html.escape(note['url'], quote=True)
+        links.append(f'<a href="{href}" target="_blank" rel="noopener">{label}</a>')
+    if not record.get('url') and not links:
+        raise ValueError(f'{record["id"]}: missing source or note')
+    return ''.join(f'<p class="cited-in">Cited in {link}</p>' for link in links)
+
+
 def row(e, annotation, source_url):
     esc = html.escape
     identity = esc(e["id"])
     alternate = ('<p><a class="alternate-source" href="' + esc(e['alternate'], quote=True) +
-                 '" target="_blank" rel="noopener">Alternate source</a></p>') if e.get('alternate') and e.get('alternateVisible', True) else ''
+                 '" target="_blank" rel="noopener">' +
+                 esc(e.get('alternateLabel', 'Alternate source')) + '</a></p>') if e.get('alternate') and e.get('alternateVisible', True) else ''
     annotation_link = alternate if e.get('alternatePlacement') == 'annotation' else ''
     source_link = '' if annotation_link else alternate
     quoted = e['titleKind'] == 'short'
     title = e['titleHtml'][1:-1] if quoted else e['titleHtml']
     title_link = (f'<a class="title" href="{esc(source_url, quote=True)}" '
                   f'target="_blank" rel="noopener">{title}</a>')
+    if not source_url:
+        title_link = f'<span class="title print-title">{title}</span>'
     title_line = (f'<span class="title entry-title quoted-title">“{title_link}”</span>' if quoted
                   else f'<span class="title entry-title">{title_link}</span>')
     return (f'<tr id="{esc(e["id"])}" data-id="{esc(e["id"])}">'
@@ -140,7 +162,7 @@ def row(e, annotation, source_url):
             f'<td class="what">{title_line}'
             f'<span class="venue">{e["venueHtml"]}</span>'
             f'<span class="subject">{esc(e["category"])}</span>{source_link}</td>'
-            f'<td class="annotation">{annotation}{annotation_link}</td>'
+            f'<td class="annotation">{annotation}{annotation_link}{note_links(e)}</td>'
             f'<td class="status"><span class="priority">{esc(e["priority"])}</span></td></tr>')
 
 
@@ -157,16 +179,23 @@ def build(source):
     output, n = TABLE.subn(lambda m: m[1] + replacement + m[3], source)
     if n != 1:
         raise ValueError('Expected exactly one catalogue table')
+    for field in ('category', 'language'):
+        choices = sorted({r[field] for r in records}, key=str.casefold)
+        options = ''.join(f'<option value="{html.escape(v)}">{html.escape(v)}</option>' for v in choices)
+        output, hits = re.subn(r'(<select id="' + field + r'"><option value="">[^<]*</option>).*?(</select>)',
+                               lambda m: m[1] + options + m[2], output)
+        if hits != 1:
+            raise ValueError('Missing filter: ' + field)
     labels = {'selected': f'Criticism and resources ({totals["Criticism and resources"]})',
               'posts': f'Posts and conversations ({totals["Posts and conversations"]})',
-              'all': f'Everything ({len(records)})'}
+              'all': f'Everything ({len(records):,})'}
     for value, label in labels.items():
         output = re.sub(r'(<option value="' + value + r'">)[^<]*(</option>)',
                         lambda m: m[1] + label + m[2], output)
-    output = re.sub(r'(<span class="count" id="count"[^>]*>)\d+ entries',
-                    lambda m: m[1] + f'{len(records)} entries', output)
-    output = re.sub(r'JavaScript is disabled\. All \d+ entries',
-                    f'JavaScript is disabled. All {len(records)} entries', output)
+    output = re.sub(r'(<span class="count" id="count"[^>]*>)[\d,]+ entries',
+                    lambda m: m[1] + f'{len(records):,} entries', output)
+    output = re.sub(r'JavaScript is disabled\. All [\d,]+ entries',
+                    f'JavaScript is disabled. All {len(records):,} entries', output)
     return output, records
 
 
@@ -177,8 +206,8 @@ if __name__ == '__main__':
     original = PAGE.read_text()
     result, records = build(original)
     about = ROOT / 'index.html'
-    about_result, sections = re.subn(r'(<span id="total">)\d+(</span>)',
-                                     lambda m: m[1] + str(len(records)) + m[2], about.read_text())
+    about_result, sections = re.subn(r'(<span id="total">)[\d,]+(</span>)',
+                                     lambda m: m[1] + f'{len(records):,}' + m[2], about.read_text())
     if sections != 1 or opts.check and about_result != about.read_text():
         raise SystemExit('Check the bibliography count on About.')
     from build_citations import build as build_citations

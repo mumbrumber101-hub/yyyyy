@@ -16,9 +16,10 @@
   function render(record, accessed) {
     const date = accessDate(accessed || '');
     const access = date ? ' Accessed ' + date + '.' : '';
+    const suffix = record.url ? access + ' ' + record.url + '.' : '';
     return {
-      html: record.html + access + ' ' + record.url.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '.',
-      plain: record.plain + access + ' ' + record.url + '.',
+      html: record.html + suffix.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+      plain: record.plain + suffix,
       ready: !record.needsAccessDate || !!date
     };
   }

@@ -138,6 +138,21 @@ def citation(e):
     if e['author'] not in AUTHORS:
         raise ValueError(e['id'] + ': review this author in citation-authors.json')
     author = AUTHORS[e['author']]
+    if 'citationSource' in e:
+        # Preserve the exact edition, issue and page span of a reviewed citation.
+        source = e['citationSource'].strip()
+        if not source or re.search(r'<(?!/?em>).*?>', source) or source.count('<em>') != source.count('</em>'):
+            raise ValueError(e['id'] + ': invalid citation source')
+        lead = ' '.join(part for part in (sentence(html.escape(e.get('citationByline', author))),
+                                          sentence(e['titleHtml']), sentence(source)) if part)
+        notes = list(e.get('citationNotes', []))
+        if e['titleKind'] == 'description':
+            notes.append('The catalogue supplies a description in place of a formal title.')
+        if not author:
+            notes.append('The citation begins with the title because the source has no single verified byline.')
+        return {'html': lead, 'plain': text(lead), 'url': e['url'],
+                'needsAccessDate': e.get('needsAccessDate', bool(e['url']) and not date_value(e['date'])),
+                'notes': notes}
     title = e['titleHtml']
     date = date_value(e['date'])
     venue = VENUE_OVERRIDES.get(e['id'], e['venueHtml'])

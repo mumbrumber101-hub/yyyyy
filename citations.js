@@ -53,7 +53,8 @@
     dateInput.type = 'date';
     dateInput.id = label.htmlFor;
     dateLine.append(label, dateInput);
-    panel.append(output, dateLine);
+    panel.append(output);
+    if (record.url) panel.append(dateLine);
     if (record.notes.length) {
       const details = make('details', 'citation-notes');
       details.appendChild(make('summary', '', 'Citation notes'));
@@ -121,7 +122,7 @@
   for (const row of document.querySelectorAll('#entries tr[data-id]')) {
     const id = row.dataset.id;
     if (!records[id]) continue;
-    const title = row.querySelector('a.title');
+    const title = row.querySelector('a.title, .print-title');
     const actions = make('div', 'entry-actions');
     const reader = row.querySelector('.read-here');
     if (reader) actions.appendChild(reader);

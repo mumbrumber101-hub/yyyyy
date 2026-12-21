@@ -21,3 +21,5 @@ assert.ok(rich.includes('\\{test\\}'));
 assert.ok(rich.includes('\\\\'));
 assert.doesNotMatch(rich, /<em>|&amp;/);
 console.log('Citation export checks passed: dates, readiness, plain text, italics, Unicode, and RTF escaping.');
+const printOnly = {html:'A <em>title</em>.', plain:'A title.', url:'', needsAccessDate:false};
+assert.deepEqual(render(printOnly, ''), {html:'A <em>title</em>.', plain:'A title.', ready:true});

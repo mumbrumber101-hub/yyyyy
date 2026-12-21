@@ -14,7 +14,7 @@
   const indexed = entries.map(e => ({
     record: e,
     row: byId(e.id),
-    words: norm([e.id,e.title,e.author,e.sortAuthor,e.date,e.venue,e.annotation,e.category,e.language,e.priority].join(' ')),
+    words: norm([e.id,e.title,e.author,e.sortAuthor,e.date,e.venue,e.annotation,e.category,e.language,e.priority,...(e.citedIn || []).map(ref=>ref.label)].join(' ')),
     author: filing(e.sortAuthor),
     title: titleKey(e.title),
     // An approximate year still files by year. Ignore dates of later postscripts.
@@ -80,7 +80,7 @@
     }
     const count = current.length;
     placeReturns();
-    byId('count').textContent = count === entries.length ? count + ' entries' : count + ' of ' + entries.length + ' entries';
+    byId('count').textContent = count === entries.length ? count.toLocaleString('en-US') + ' entries' : count.toLocaleString('en-US') + ' of ' + entries.length.toLocaleString('en-US') + ' entries';
     byId('empty').hidden = !!count;
     byId('downloadFiltered').disabled = !count;
     byId('print').disabled = !count;
@@ -97,9 +97,10 @@
   byId('reset').addEventListener('click', reset);
   byId('clear').addEventListener('click', reset);
   function csv(list, suffix) {
-    const keys = ['id','section','author','title','date','venue','language','category','priority','annotation','url','alternate'];
+    const keys = ['id','section','author','title','date','venue','language','category','priority','annotation','url','alternate','citedIn'];
     const quote = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
-    const csvText = '\ufeff' + [keys.map(quote).join(','), ...list.map(e=>keys.map(k=>quote(e[k])).join(','))].join('\r\n');
+    const cell = (e,k) => k === 'citedIn' ? (e.citedIn || []).map(r=>r.label+' '+r.url).join(' | ') : e[k];
+    const csvText = '\ufeff' + [keys.map(quote).join(','), ...list.map(e=>keys.map(k=>quote(cell(e,k))).join(','))].join('\r\n');
     const a = document.createElement('a');
     const url = URL.createObjectURL(new Blob([csvText], {type:'text/csv;charset=utf-8'}));
     a.href = url;
