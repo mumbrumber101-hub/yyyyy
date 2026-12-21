@@ -9,6 +9,7 @@
   let queued = false;
   let lastHeight = 0;
   let pendingTarget = null;
+  const bibliographyCount = Number(document.getElementById('total')?.textContent);
 
   function send(type, data = {}) {
     if (hostOrigin) window.parent.postMessage({type, ...data}, hostOrigin);
@@ -22,7 +23,7 @@
     const height = Math.ceil(rect.bottom + window.scrollY + 2);
     if (Number.isFinite(height) && height > 0 && height !== lastHeight) {
       lastHeight = height;
-      send('aae-about-height', {height});
+      send('aae-about-height', {height, bibliographyCount});
     }
     if (pendingTarget) {
       const target = pendingTarget;
@@ -88,5 +89,5 @@
   window.addEventListener('load', schedule);
   document.addEventListener('toggle', schedule, true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
-  for (const origin of parentOrigins) window.parent.postMessage({type: 'aae-about-ready'}, origin);
+  for (const origin of parentOrigins) window.parent.postMessage({type: 'aae-about-ready', bibliographyCount}, origin);
 })();

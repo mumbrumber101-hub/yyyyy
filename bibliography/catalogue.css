@@ -76,7 +76,10 @@ body .citation-text {border-color:var(--line)}
 .reader-frame {max-height:72vh}
 .empty {padding:22px 0}
 footer {margin:28px 0 0;padding:0 0 85px}
-.back {position:fixed;bottom:12px;right:var(--gutter);padding:10px 14px;border:1px solid var(--teal);border-radius:4px;font-size:14px;background:var(--paper)}
+.back,.return-link {display:inline-flex;align-items:center;min-height:44px;font:400 14px/1.5 var(--body-font)}
+.back {margin-top:14px}
+.return-link {padding-inline:4px}
+.citation-actions .return-link {margin-left:auto}
 @media screen and (max-width:1099px){
   .controls {gap:12px}
   th:first-child {width:18%}
@@ -133,7 +136,7 @@ footer {margin:28px 0 0;padding:0 0 85px}
   @page {margin:14mm}
   body {color:black;background:white;font:11pt/1.3 Georgia,serif}
   body main {width:100%;padding:0}
-  .mast,.skip,.back,.controls,.controls-row,.reader-help,.noscript,.entry-actions,footer,.reading-row,.citation-row {display:none!important}
+  .mast,.skip,.back,.return-link,.controls,.controls-row,.reader-help,.noscript,.entry-actions,footer,.reading-row,.citation-row {display:none!important}
   .heading {padding:0 0 12pt}.heading h1 {font-size:22pt}.heading p,.count {font-size:10pt}
   .results-bar h2 {font-size:14pt}.results-bar {margin:0 0 8pt;padding-top:8pt}
   tr {break-inside:avoid}td,th {padding:7pt 5pt 7pt 0;font-size:9pt}

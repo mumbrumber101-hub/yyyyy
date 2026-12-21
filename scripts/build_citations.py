@@ -173,6 +173,11 @@ def citation(e):
         source = f'<em>Feast of Laughter</em>, no. {fol[1]} ({year}): {pages(fol[2])}.'
         if 'reprint' in e['date'].lower() or not e['date'].startswith(year):
             notes.append('This cites the linked Feast of Laughter edition and its page range.')
+    elif e['id'] == 'L761':
+        # The program year is already in the venue. The linked reprint is undated.
+        source = sentence(venue)
+        notes.append('The original program dates to 1987. The web reprint is undated.')
+        needs_access = True
     elif e['id'] in SOURCE_OVERRIDES:
         source, note = SOURCE_OVERRIDES[e['id']]
         if note:

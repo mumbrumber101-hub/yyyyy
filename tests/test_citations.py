@@ -27,6 +27,29 @@ class CitationTests(unittest.TestCase):
         self.assertTrue(result['plain'].startswith('Lafferty, R. A.'))
         self.assertIn('Interview by Darrell Schweitzer.', result['plain'])
 
+    def test_program_year_does_not_date_web_reprint(self):
+        result = citation(RECORDS['L761'])
+        for field in ('plain', 'html'):
+            self.assertEqual(result[field].count('1987'), 1)
+            self.assertIn('1987 OKon program. Web reprint by Oklahoma Science Fiction Writers.', result[field])
+        self.assertTrue(result['needsAccessDate'])
+        self.assertTrue(any('web reprint is undated' in note for note in result['notes']))
+
+    def test_stories_in_unquoted_descriptions(self):
+        for identity, story in {
+            'L768': 'Narrow Valley',
+            'L778': 'Snuffles',
+            'L780': 'St. Poleander’s Eve',
+            'L785': 'The Cliff Climbers',
+        }.items():
+            with self.subTest(identity=identity):
+                record = RECORDS[identity]
+                self.assertEqual(record['titleKind'], 'description')
+                self.assertTrue(record['title'].endswith(f'“{story}”'))
+                result = citation(record)
+                for field in ('plain', 'html'):
+                    self.assertIn(f'“{story}.” ', result[field])
+
     def test_dates_and_known_source_types(self):
         self.assertTrue(citation(RECORDS['L079'])['needsAccessDate'])
         self.assertFalse(citation(RECORDS['L001'])['needsAccessDate'])

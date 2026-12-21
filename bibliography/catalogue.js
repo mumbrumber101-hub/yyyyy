@@ -14,10 +14,11 @@
   const indexed = entries.map(e => ({
     record: e,
     row: byId(e.id),
-    words: norm([e.id,e.title,e.author,e.sortAuthor,e.date,e.venue,e.annotation,e.category,e.language].join(' ')),
+    words: norm([e.id,e.title,e.author,e.sortAuthor,e.date,e.venue,e.annotation,e.category,e.language,e.priority].join(' ')),
     author: filing(e.sortAuthor),
     title: titleKey(e.title),
-    year: /^(?:about|approximately|undated|date not|exact|individual|circa|c\. )/i.test(e.date)
+    // An approximate year still files by year. Ignore dates of later postscripts.
+    year: /^(?:undated|date not|exact|individual)/i.test(e.date)
       ? null : Number(e.date.match(/\b(?:19|20)\d\d\b/)?.[0]) || null
   }));
   const byTitle = (a,b) => collator.compare(a.title,b.title);
@@ -34,6 +35,26 @@
   };
   let current = [];
   let lastOrder;
+  const back = document.querySelector('.back');
+  // Place return links in the flow so a long citation can use the full screen.
+  const returns = [];
+  function placeReturns() {
+    const needed = Math.floor((current.length - 1) / 10);
+    for (let i = 0; i < needed; i++) {
+      const row = byId(current[(i + 1) * 10 - 1].id);
+      const actions = row.querySelector('.entry-actions');
+      if (!actions) continue;
+      if (!returns[i]) {
+        const link = back.cloneNode(true);
+        link.className = 'return-link';
+        link.hidden = false;
+        returns[i] = link;
+      }
+      if (returns[i].parentElement !== actions) actions.append(returns[i]);
+    }
+    while (returns.length > Math.max(0, needed)) returns.pop().remove();
+    back.hidden = !current.length;
+  }
   function apply() {
     const query = controls.query.value.trim();
     const number = /^#?L\s*(\d{1,5})$/i.exec(query);
@@ -58,6 +79,7 @@
       if (match) current.push(e);
     }
     const count = current.length;
+    placeReturns();
     byId('count').textContent = count === entries.length ? count + ' entries' : count + ' of ' + entries.length + ' entries';
     byId('empty').hidden = !!count;
     byId('downloadFiltered').disabled = !count;
@@ -90,10 +112,9 @@
   byId('downloadAll').addEventListener('click',()=>csv(indexed.map(item=>item.record),'All'));
   byId('downloadFiltered').addEventListener('click',()=>csv(current,'Filtered'));
   byId('print').addEventListener('click',()=>window.print());
-  const back = document.querySelector('.back');
-  function updateBack() { back.hidden = window.scrollY < 760; }
-  window.addEventListener('scroll',updateBack,{passive:true});
-  back.addEventListener('click',event=>{
+  document.addEventListener('click',event=>{
+    if (!event.target.closest('a.back, a.return-link') || event.defaultPrevented ||
+        event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     controls.query.focus({preventScroll:true});
     window.scrollTo(0,0);
@@ -113,5 +134,4 @@
     revealEntry();
     document.fonts.ready.then(revealEntry);
   }
-  updateBack();
 })();

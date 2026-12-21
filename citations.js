@@ -71,6 +71,9 @@
     status.setAttribute('role', 'status');
     status.setAttribute('aria-live', 'polite');
     actions.append(copy, word, plain);
+    const back = make('a', 'return-link', 'Back to search');
+    back.href = '#query';
+    actions.appendChild(back);
     panel.append(actions, status);
     let rendered;
     function refresh() {
