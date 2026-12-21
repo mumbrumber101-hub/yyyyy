@@ -45,3 +45,26 @@ class VerifiedSources(unittest.TestCase):
             self.assertIn(datestr, data['plain'])
             self.assertIn(runtime, data['plain'])
             self.assertFalse(data['needsAccessDate'])
+
+    def test_separate_interview_versions(self):
+        selection = citation(ENTRIES['L1092'])
+        self.assertIn('Robert J. Whitaker.', selection['plain'])
+        self.assertIn('6–18.', selection['plain'])
+        self.assertTrue(selection['url'].endswith('.pdf#page=5'))
+        self.assertIn('216–43.', citation(ENTRIES['L047'])['plain'])
+
+    def test_adkins_letter_and_headnote(self):
+        letter = citation(ENTRIES['L749'])
+        self.assertTrue(letter['url'].endswith('.pdf#page=31'))
+        self.assertIn('1973): 27–30.', letter['plain'])
+        headnote = ENTRIES['L1007']
+        self.assertIn('Berkley Medallion ed., September 1967, 211.', citation(headnote)['plain'])
+        self.assertTrue(headnote['alternate'].endswith('.pdf#page=213'))
+
+    def test_dannay_entry_and_review_pages(self):
+        self.assertIn('265, under “Enfants Terribles.”', citation(ENTRIES['L883'])['plain'])
+        self.assertIn('“Blood Off a Knife.”', ENTRIES['L883']['annotation'])
+        for key, pages in [('L1038', '9.'), ('L1039', '6–7.')]:
+            self.assertIn('Reviews,” ' + pages, citation(ENTRIES[key])['plain'])
+            self.assertIn('Press, 1989.', citation(ENTRIES[key])['plain'])
+            self.assertIn('1988', ' '.join(ENTRIES[key]['citationNotes']))
