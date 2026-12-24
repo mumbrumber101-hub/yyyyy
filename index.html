@@ -18,14 +18,87 @@ button,.button{border:1px solid var(--line);cursor:pointer}
 .catalogue-link h2{margin-bottom:7px}
 .catalogue-link a[href]{color:var(--teal,#356269);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 .catalogue-link p{font-size:16px}
+/* The portrait accompanies only the opening three paragraphs. */
+.about-portrait{margin:0;position:relative}
+.portrait-images{position:relative;aspect-ratio:1506/1800;overflow:hidden}
+.portrait-images img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.portrait-face{transform-origin:52.029% 18.261%}
+.portrait-detail{opacity:0}
+.about-portrait figcaption{
+  margin-top:6px;display:flex;align-items:baseline;justify-content:space-between;
+  column-gap:8px;flex-wrap:wrap;font:17px/1.32 var(--heading-font,Georgia,serif)
+}
+.about-portrait figcaption a[href]{
+  position:relative;z-index:1;color:var(--teal,#356269);text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:.18em
+}
+.about-portrait .portrait-toggle{
+  min-width:106px;min-height:44px;gap:5px;justify-content:flex-end;
+  background:none;padding:0;border:0;border-radius:0;color:var(--teal,#356269);font-size:13px
+}
+.portrait-toggle[hidden]{display:none}
+.about-portrait .portrait-toggle:hover{background:none;text-decoration:underline;text-underline-offset:.2em}
+/* The image and the caption control share one keyboard stop. */
+.portrait-toggle::before{content:"";position:absolute;inset:0;cursor:zoom-in}
+.portrait-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round}
+@media screen{
+  body #about{max-width:980px}
+  #about>p{max-width:760px}
+  .about-opening{
+    display:grid;grid-template-columns:minmax(0,1fr) 34%;gap:clamp(34px,5vw,62px);
+    align-items:start;margin-bottom:26px
+  }
+  .about-portrait{min-width:0;margin-top:4px}
+  .about-portrait.show-detail .portrait-face{transform:scale(7)}
+  .about-portrait.show-detail .portrait-detail{opacity:1}
+  .about-portrait.show-detail .portrait-toggle::before{cursor:zoom-out}
+  .about-portrait.show-detail .zoom-plus{display:none}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .portrait-face{transition:transform .56s cubic-bezier(.35,0,.4,1)}
+  .portrait-detail{transition:opacity .23s ease-in}
+  .show-detail .portrait-detail{transition-delay:.22s}
+}
+@media screen and (min-width:796px) and (max-width:900px){
+  .about-opening{grid-template-columns:minmax(0,1fr) 36%;gap:32px}
+  .about-portrait .portrait-toggle{justify-content:flex-start}
+}
+@media screen and (max-width:795px){
+  .about-opening{display:block;max-width:760px;margin-bottom:24px}
+  .about-portrait{max-width:390px;margin:26px auto 0}
+}
+@media screen and (max-width:320px){
+  .about-portrait .portrait-toggle{justify-content:flex-start}
+}
+@media print{
+  .about-portrait{width:2.4in;break-inside:avoid;margin:12pt auto}
+  .portrait-detail,.portrait-toggle{display:none}
+}
 @media print{p,li{margin-bottom:12pt}.about-resources{display:block}}
 </style>
 </head><body><main>
 <section class="about-copy" id="about">
+<div class="about-opening">
+<div>
 <h1>About</h1>
 <p>R. A. Lafferty once <a href="https://www.arriveateasterwine.com/post/lafferty-s-doodle" target="_blank" rel="noopener">drew a map of his fiction</a>. One arrow runs from the <em>Argo</em> books to the <em>Coscuin Chronicles</em>.</p>
 <p>In <em>Half a Sky</em>, as the <em>Catherine</em> approaches Cape Horn, Damisa feels the ship turn the wheel in his hands. In <em>More Than Melchisedech</em> a piece of oak set in the wheel of the <em>Argo</em> recalls the voyage round the Horn when the ship was called the <em>Catherine</em>.</p>
 <p>Much of this blog concerns the relations Lafferty indicated in that sketch. Within a single story, too, one incident will often give you the shape of the whole. This is the <a href="https://www.arriveateasterwine.com/post/hermeneutic-thoughts#viewer-2mk06767" target="_blank" rel="noopener">architectonic Lafferty</a> who interests me most.</p>
+</div>
+<figure class="about-portrait">
+  <div class="portrait-images" id="portrait-images" aria-live="polite">
+    <img class="portrait-face" src="lafferty-1093-covers.webp" width="900" height="1076" alt="R. A. Lafferty in dark-rimmed glasses, portrayed in book and magazine covers.">
+    <img class="portrait-detail" src="lafferty-archipelago-detail.webp" width="720" height="884" fetchpriority="low" aria-hidden="true" alt="Detail from Lafferty’s forehead. The lower edge of Archipelago meets the upper edge of Half a Sky.">
+  </div>
+  <figcaption>
+    <span>R. A. Lafferty in <a href="https://www.arriveateasterwine.com/post/a-portrait-in-science-fiction" target="_blank" rel="noopener">1,093 covers</a>.</span>
+    <button type="button" class="portrait-toggle" aria-controls="portrait-images" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.9"/><path d="m13 13 4.7 4.7M5.7 8.5h5.6"/><path class="zoom-plus" d="M8.5 5.7v5.6"/></svg>
+      <span>View detail</span>
+    </button>
+  </figcaption>
+</figure>
+</div>
 <p>Lafferty was a devout Roman Catholic. I read him on the assumption that his difficulties have meaning and that he is trying to convert his reader’s sense of reality. I suspect that he worked out in science fiction, often in code, a theology more nearly systematic than any one novel would suggest. Much of his metaphysics is orthodox and some of it quite radical.</p>
 <p>Most posts concern <a href="https://www.arriveateasterwine.com/works-2" target="_blank" rel="noopener">individual works</a>. Along with summaries and interpretations, you’ll find diagrams, maps, and occasional curiosities. I’ve also written about <a href="https://www.arriveateasterwine.com/post/how-lafferty-got-into-print" target="_blank" rel="noopener">how Lafferty’s fiction got into print</a>.</p>
 <p>Lafferty’s correspondence leaves no doubt about his <a href="https://www.arriveateasterwine.com/about-4-1" target="_blank" rel="noopener">antisemitism and Holocaust denial</a>. The bearing of these convictions on his fiction is a question his <a href="bibliography/" target="_blank" rel="noopener">critics</a> have too often neglected.</p>
@@ -57,6 +130,21 @@ button,.button{border:1px solid var(--line);cursor:pointer}
 </div>
 </main>
 <script>
+(() => {
+  const portrait = document.querySelector('.about-portrait');
+  const button = portrait.querySelector('.portrait-toggle');
+  const label = button.querySelector('span');
+  const face = portrait.querySelector('.portrait-face');
+  const detail = portrait.querySelector('.portrait-detail');
+  button.addEventListener('click', () => {
+    const enlarged = portrait.classList.toggle('show-detail');
+    face.setAttribute('aria-hidden', String(enlarged));
+    detail.setAttribute('aria-hidden', String(!enlarged));
+    label.textContent = enlarged ? 'View portrait' : 'View detail';
+  });
+  button.hidden = false;
+})();
+
 // Preserve direct bookmarks to the former embedded list.
 if (location.hash === '#catalogue' || location.hash === '#bibliography' || /^#L[0-9]+$/i.test(location.hash)) {
   location.replace('bibliography/' + (/^#L/i.test(location.hash) ? location.hash : ''));
