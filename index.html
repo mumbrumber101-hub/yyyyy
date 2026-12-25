@@ -22,8 +22,12 @@ button,.button{border:1px solid var(--line);cursor:pointer}
 .about-portrait{margin:0;position:relative}
 .portrait-images{position:relative;aspect-ratio:1506/1800;overflow:hidden}
 .portrait-images img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.portrait-face{transform-origin:52.029% 18.261%}
-.portrait-detail{opacity:0}
+.portrait-mosaic,.portrait-detail{opacity:0}
+.portrait-mosaic{
+  mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),
+             linear-gradient(transparent,#000 12% 88%,transparent);
+  mask-composite:intersect
+}
 .about-portrait figcaption{
   margin-top:6px;display:flex;align-items:baseline;justify-content:space-between;
   column-gap:8px;flex-wrap:wrap;font:17px/1.32 var(--heading-font,Georgia,serif)
@@ -49,15 +53,9 @@ button,.button{border:1px solid var(--line);cursor:pointer}
     align-items:start;margin-bottom:26px
   }
   .about-portrait{min-width:0;margin-top:4px}
-  .about-portrait.show-detail .portrait-face{transform:scale(7)}
   .about-portrait.show-detail .portrait-detail{opacity:1}
   .about-portrait.show-detail .portrait-toggle::before{cursor:zoom-out}
   .about-portrait.show-detail .zoom-plus{display:none}
-}
-@media screen and (prefers-reduced-motion:no-preference){
-  .portrait-face{transition:transform .56s cubic-bezier(.35,0,.4,1)}
-  .portrait-detail{transition:opacity .23s ease-in}
-  .show-detail .portrait-detail{transition-delay:.22s}
 }
 @media screen and (min-width:796px) and (max-width:900px){
   .about-opening{grid-template-columns:minmax(0,1fr) 36%;gap:32px}
@@ -72,7 +70,7 @@ button,.button{border:1px solid var(--line);cursor:pointer}
 }
 @media print{
   .about-portrait{width:2.4in;break-inside:avoid;margin:12pt auto}
-  .portrait-detail,.portrait-toggle{display:none}
+  .portrait-mosaic,.portrait-detail,.portrait-toggle{display:none}
 }
 @media print{p,li{margin-bottom:12pt}.about-resources{display:block}}
 </style>
@@ -88,7 +86,8 @@ button,.button{border:1px solid var(--line);cursor:pointer}
 <figure class="about-portrait">
   <div class="portrait-images" id="portrait-images" aria-live="polite">
     <img class="portrait-face" src="lafferty-1093-covers.webp" width="900" height="1076" alt="R. A. Lafferty in dark-rimmed glasses, portrayed in book and magazine covers.">
-    <img class="portrait-detail" src="lafferty-archipelago-detail.webp" width="720" height="884" fetchpriority="low" aria-hidden="true" alt="Detail from Lafferty’s forehead. The lower edge of Archipelago meets the upper edge of Half a Sky.">
+    <img class="portrait-mosaic" src="lafferty-further-mosaic.webp" width="753" height="900" fetchpriority="low" aria-hidden="true" alt="">
+    <img class="portrait-detail" src="lafferty-further-detail.webp" width="502" height="600" aria-hidden="true" alt="The 1974 cover of R. A. Lafferty’s Does Anyone Else Have Something Further to Add? in the mosaic on his forehead.">
   </div>
   <figcaption>
     <span>R. A. Lafferty in <a href="https://www.arriveateasterwine.com/post/a-portrait-in-science-fiction" target="_blank" rel="noopener">covers</a>.</span>
@@ -135,14 +134,50 @@ button,.button{border:1px solid var(--line);cursor:pointer}
   const button = portrait.querySelector('.portrait-toggle');
   const label = button.querySelector('span');
   const face = portrait.querySelector('.portrait-face');
+  const mosaic = portrait.querySelector('.portrait-mosaic');
   const detail = portrait.querySelector('.portrait-detail');
+  const layers = [face, mosaic, detail];
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let playing = [];
+
+  // The jacket is in row 25 of 115. The middle view spans ten rows.
+  // Keep all three resolutions aligned as the selected tile moves to center.
+  function zoom(inward) {
+    if (!motion.matches || !face.animate || layers.some(img => !img.naturalWidth)) {
+      playing.forEach(animation => animation.cancel());
+      return;
+    }
+    if (playing.some(animation => animation.playState === 'running')) {
+      playing.forEach(animation => animation.reverse());
+      return;
+    }
+    const dx = 39.1528915 - 50, dy = 21.3043478 - 50;
+    const frames = [[], [], []];
+    for (let i = 0; i <= 40; i++) {
+      const t = (inward ? i : 40 - i) / 40;
+      const scale = 115 ** (t * t * (3 - 2 * t));
+      const base = Math.min(scale, 16);
+      const offset = (1 - Math.log(Math.min(base, 11.5)) / Math.log(11.5)) ** 1.65;
+      const at = (shift, size) =>
+        'translate(' + dx * shift + '%, ' + dy * shift + '%) scale(' + size + ')';
+      frames[0].push({transform: at(offset - base, base)});
+      frames[1].push({transform: at(offset, scale / 11.5),
+        opacity: Math.min(1, (scale - 1) / 5)});
+      frames[2].push({transform: at(offset, scale / 115),
+        opacity: Math.max(0, Math.min(1, (scale - 10) / 15))});
+    }
+    playing = layers.map((img, i) => img.animate(frames[i], 840));
+  }
   button.addEventListener('click', () => {
     const enlarged = portrait.classList.toggle('show-detail');
+    zoom(enlarged);
     face.setAttribute('aria-hidden', String(enlarged));
     detail.setAttribute('aria-hidden', String(!enlarged));
     label.textContent = enlarged ? 'View portrait' : 'View detail';
   });
-  button.hidden = false;
+  function ready() { button.hidden = !detail.naturalWidth; }
+  detail.addEventListener('load', ready);
+  ready();
 })();
 
 // Preserve direct bookmarks to the former embedded list.
