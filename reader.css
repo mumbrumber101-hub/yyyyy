@@ -50,7 +50,7 @@
     letter-spacing: -.025em;
     margin: 0 0 14px;
   }
-  body .about-copy p { font-size: 18px; line-height: 1.6; margin-bottom: 24px; }
+  body .about-copy p { font-family: var(--heading-font); font-size: 21px; line-height: 1.5; margin-bottom: 24px; }
   body .about-copy p:last-child { margin-bottom: 0; }
   body a[href] { color: var(--link); text-decoration: none; }
   body a[href]:hover { color: var(--link); background: var(--wash); }
@@ -60,8 +60,8 @@
   body h2 { font-size: 28px; line-height: 1.2; margin-bottom: 18px; }
   body .about-resources { max-width: 760px; margin: 0 0 40px; padding-top: 28px; gap: 32px; }
   body .about-resources h2 { font-size: 28px; }
-  body .resource-links li { margin-bottom: 20px; font-size: 18px; line-height: 1.6; }
-  body .resource-links span { font-size: 14px; line-height: 1.6; margin-top: 5px; }
+  body .resource-links li { margin-bottom: 18px; font-family: var(--heading-font); font-size: 21px; line-height: 1.4; }
+  body .resource-links span { font-size: 18px; line-height: 1.4; margin-top: 3px; }
   body .bibliography-tool { border-color: var(--line); padding: 20px 0; }
   body .bibliography-tool > summary { min-height: 44px; padding: 6px 0; font-family: var(--heading-font); font-size: 28px; line-height: 1.2; }
   body .rule, body .controls, body thead, body footer { border-color: var(--line); }
